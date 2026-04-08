@@ -22,27 +22,23 @@ st.set_page_config(page_title="Gonzalez & Associates - PIP Calculator", layout="
 st.title("Gonzalez & Associates: PIP Calculation Hub")
 
 # Create Tabs for the two tools
-tab1, tab2 = st.tabs(["Interest & Demand Generator", "Medicare CPT Billing Calculator"])
+tab1, tab2 = st.tabs(["Interest Calculator", "Medicare CPT Billing Calculator"])
 
-# --- TAB 1: Interest & Demand Generator ---
+# --- TAB 1: Interest Calculator ---
 with tab1:
-    st.header("Statutory Interest & Demand Letter")
+    st.header("Statutory Interest Calculator")
     
     col1, col2 = st.columns(2)
     with col1:
-        insurer_name = st.text_input("Insurer Name")
-        patient_name = st.text_input("Patient Name")
-        provider_name = st.text_input("Medical Provider")
-        claim_number = st.text_input("Claim Number")
         principal = st.number_input("Overdue Principal Amount ($)", min_value=0.0, format="%.2f")
+        include_penalty = st.checkbox("Include 10% Statutory Penalty")
+        postage = st.number_input("Postage Cost ($)", value=8.50, format="%.2f")
         
     with col2:
         notice_date = st.date_input("Date of Notice", value=None)
         end_date = st.date_input("End Date / Payment Date", value=datetime.today())
-        include_penalty = st.checkbox("Include 10% Statutory Penalty")
-        postage = st.number_input("Postage Cost ($)", value=8.50, format="%.2f")
 
-    if st.button("Generate Calculation & Letter", type="primary"):
+    if st.button("Calculate Total Due", type="primary"):
         if notice_date and end_date and principal > 0:
             total_days = (end_date - notice_date).days
             
@@ -69,44 +65,7 @@ with tab1:
                     m1.metric("Total Days Unpaid", total_days)
                     m2.metric("Applicable CFO Rate", f"{rate * 100:.2f}%")
                     m3.metric("Interest Owed", f"${interest:.2f}")
-                    m4.metric("Total Demand", f"${total_demand:.2f}")
-                    
-                    st.subheader("Draft Demand Letter")
-                    letter_text = f"""VIA CERTIFIED MAIL
-
-To: {insurer_name}
-Re: Patient: {patient_name}
-    Provider: {provider_name}
-    Claim Number: {claim_number}
-    Date of Notice: {notice_date.strftime('%B %d, %Y')}
-
-NOTICE OF INTENT TO INITIATE LITIGATION PURSUANT TO FLA. STAT. § 627.736(10)
-
-Dear Sir/Madam,
-
-Please be advised that this firm represents {provider_name} in connection with the above-referenced claim for Personal Injury Protection (PIP) benefits. 
-
-Demand is hereby made pursuant to Florida Statute § 627.736(10) for payment of overdue medical benefits. The insurer received written notice of the covered loss on {notice_date.strftime('%B %d, %Y')}. More than 30 days have elapsed, and the claim remains unpaid or underpaid.
-
-The current itemized amount due is as follows:
-Overdue Principal: ${principal:.2f}
-Statutory Interest (at {rate * 100:.2f}%): ${interest:.2f}
-"""
-                    if include_penalty:
-                        letter_text += f"Statutory Penalty (10%): ${penalty:.2f}\n"
-                    
-                    letter_text += f"""Postage: ${postage:.2f}
------------------------------
-Total Amount Demanded: ${total_demand:.2f}
-
-If payment in the amount of ${total_demand:.2f} is not received within thirty (30) days of receipt of this notice, we will file suit to recover the overdue benefits, plus attorney's fees and costs pursuant to Fla. Stat. § 627.428 and § 627.736(8).
-
-Sincerely,
-
-Managing Partner
-The Law Offices of Gonzalez & Associates, LLC
-"""
-                    st.text_area("Copy Text Below:", value=letter_text, height=450)
+                    m4.metric("Total Amount Due", f"${total_demand:.2f}")
         else:
             st.error("Please ensure dates are selected and principal is greater than 0.")
 
